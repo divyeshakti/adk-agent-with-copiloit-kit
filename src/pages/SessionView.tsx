@@ -44,6 +44,7 @@ export function SessionView() {
   const pushEvent = useSessionStore((s) => s.pushEvent);
   const setStatus = useSessionStore((s) => s.setStatus);
   const initSession = useSessionStore((s) => s.initSession);
+  const updateArtifact = useSessionStore((s) => s.updateArtifact);
 
   const abortRef = useRef<AbortController | null>(null);
   const [loadingHistory, setLoadingHistory] = useState(false);
@@ -56,7 +57,7 @@ export function SessionView() {
 
   /**
    * Scan raw events for artifact names (from artifactDelta metadata) and fetch
-   * any that haven't been fetched yet, injecting synthetic events with content.
+   * any that haven't been fetched yet, updating pending placeholders in-place.
    */
   const fetchArtifacts = useCallback(
     async (sid: string, events: ADKEvent[], signal?: AbortSignal) => {
@@ -83,21 +84,14 @@ export function SessionView() {
           const mime = artifact.inlineData.mimeType;
           const content = decodeBase64(artifact.inlineData.data);
 
-          const syntheticEvent: ADKEvent = {
-            id: `artifact-restore-${name}-${Date.now()}`,
-            author: agentName,
-            actions: {
-              artifact_delta: { name, mimeType: mime, data: content, version: 0 },
-            },
-            timestamp: Date.now(),
-          };
-          pushEvent(sid, syntheticEvent);
+          // Update the pending artifact placeholder in-place
+          updateArtifact(sid, name, { mimeType: mime, data: content, version: 0 });
         } catch (err) {
           console.warn(`[adk-ui] Failed to fetch artifact "${name}":`, err);
         }
       }
     },
-    [agentName, userId, pushEvent],
+    [agentName, userId, updateArtifact],
   );
 
   // Ensure session is initialized and load history from API if store is empty

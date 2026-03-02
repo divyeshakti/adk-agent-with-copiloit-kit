@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "agent:start": "cd src/agents && adk api_server content_creator",
+    "agent:start": "cd src/agents && adk api_server .",
     "agent:web": "cd src/agents && adk web .",
     "dev:full": "concurrently -n agent,ui -c blue,green \"pnpm agent:start\" \"pnpm dev\""
   },

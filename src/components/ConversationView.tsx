@@ -1,20 +1,29 @@
 import { useEffect, useRef } from 'react';
 import { MessageBlock } from './MessageBlock.tsx';
-import type { MessageBlock as MessageBlockType } from '@/core/types.ts';
+import { ThinkingIndicator } from './ThinkingIndicator.tsx';
+import type { MessageBlock as MessageBlockType, EventStreamStatus } from '@/core/types.ts';
 import type { RendererRegistry } from '@/core/registry.ts';
 import { Layers } from 'lucide-react';
 
 interface ConversationViewProps {
   blocks: MessageBlockType[];
   registry: RendererRegistry;
+  status?: EventStreamStatus;
 }
 
-export function ConversationView({ blocks, registry }: ConversationViewProps) {
+export function ConversationView({ blocks, registry, status }: ConversationViewProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  // Show thinking indicator when waiting for agent response:
+  // status is connecting/connected AND no agent block is currently streaming
+  const isWaitingForAgent =
+    (status === 'connecting' || status === 'connected') &&
+    blocks.length > 0 &&
+    !blocks.some((b) => b.authorType === 'agent' && b.isStreaming);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [blocks]);
+  }, [blocks, isWaitingForAgent]);
 
   if (blocks.length === 0) {
     return (
@@ -42,6 +51,7 @@ export function ConversationView({ blocks, registry }: ConversationViewProps) {
         {blocks.map((block) => (
           <MessageBlock key={block.id} block={block} registry={registry} />
         ))}
+        {isWaitingForAgent && <ThinkingIndicator />}
       </div>
       <div ref={bottomRef} className="h-4" />
     </div>

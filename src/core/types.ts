@@ -142,6 +142,8 @@ export interface ArtifactPartData {
   mimeType?: string;
   data: unknown;
   version?: number;
+  /** True when artifact metadata arrived via streaming but content hasn't been fetched yet. */
+  pending?: boolean;
 }
 
 export interface AgentTransferPartData {

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lyric Lytics: The Coder's Blues Breakdown</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Press+Start+2P&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dark-bg: #1a1a2e;
+            --darker-bg: #0f0f1b;
+            --accent-neon-green: #00ff7f;
+            --accent-electric-blue: #00aaff;
+            --text-light: #e0e0e0;
+            --text-gray: #a0a0a0;
+            --card-bg: #2b2b4d;
+            --border-color: #3f3f6e;
+        }
+
+        body {
+            font-family: 'Roboto Mono', monospace;
+            margin: 0;
+            padding: 0;
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background-color: var(--darker-bg);
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 255, 127, 0.3), 0 0 15px rgba(0, 170, 255, 0.2);
+            padding: 30px 40px;
+            border: 2px solid var(--border-color);
+        }
+
+        h1 {
+            font-family: 'Bangers', cursive;
+            color: var(--accent-neon-green);
+            text-align: center;
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px var(--accent-neon-green), 0 0 20px rgba(0, 255, 127, 0.5);
+            letter-spacing: 2px;
+            line-height: 1.1;
+        }
+
+        h2 {
+            font-family: 'Press Start 2P', cursive;
+            color: var(--accent-electric-blue);
+            border-bottom: 2px dashed var(--border-color);
+            padding-bottom: 10px;
+            margin-top: 40px;
+            font-size: 1.5em;
+            text-align: center;
+            margin-left: auto;
+            margin-right: auto;
+            max-width: 80%;
+        }
+
+        p {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--text-gray);
+            font-size: 0.95em;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .metric-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 0 15px rgba(0, 170, 255, 0.15);
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 0 25px rgba(0, 255, 127, 0.4), 0 0 10px rgba(0, 170, 255, 0.3);
+        }
+
+        .metric-card h3 {
+            font-family: 'Press Start 2P', cursive;
+            color: var(--accent-neon-green);
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-card .value {
+            font-family: 'Bangers', cursive;
+            font-size: 3em;
+            color: var(--accent-electric-blue);
+            margin-bottom: 10px;
+            text-shadow: 0 0 8px var(--accent-electric-blue);
+        }
+
+        .metric-card .description {
+            font-size: 0.85em;
+            color: var(--text-gray);
+            margin-top: 15px;
+        }
+
+        .example-list {
+            list-style-type: none;
+            padding: 0;
+            margin-top: 10px;
+            text-align: left;
+            color: var(--text-light);
+            font-size: 0.8em;
+        }
+
+        .example-list li {
+            margin-bottom: 5px;
+            padding-left: 10px;
+            position: relative;
+        }
+
+        .example-list li::before {
+            content: '>';
+            position: absolute;
+            left: 0;
+            color: var(--accent-neon-green);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px dashed var(--border-color);
+            color: var(--text-gray);
+            font-size: 0.75em;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 20px;
+                padding: 20px;
+            }
+            h1 {
+                font-size: 2.5em;
+            }
+            h2 {
+                font-size: 1.2em;
+            }
+            .metric-card .value {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>LYRIC LYTICS</h1>
+        <h1 style="color: var(--accent-electric-blue); font-size: 2.5em; text-shadow: 0 0 10px var(--accent-electric-blue); margin-top: -10px;">THE CODER'S BLUES BREAKDOWN</h1>
+        <p>Dropping beats and breaking down the metrics of the track: <em>"The Coder's Blues: A Rhyme of Bugs and Bytes"</em>. This dashboard gives you the raw data behind the rhymes, dissecting the lyrical flow and structure.</p>
+
+        <h2>THE FLOW STATE STATS</h2>
+        <div class="metric-grid">
+            <div class="metric-card">
+                <h3>Total Bars Dropped</h3>
+                <div class="value">50</div>
+                <div class="description">The complete count of every line laid down in the track.</div>
+            </div>
+
+            <div class="metric-card">
+                <h3>Estimated Multis Thrown</h3>
+                <div class="value">~30</div>
+                <div class="description">Multi-syllabic rhymes showing advanced wordplay and intricate flow.</div>
+                <ul class="example-list">
+                    <li>elixir's grace / frantic pace</li>
+                    <li>legacy mess / endless stress</li>
+                    <li>pounding in my chest / skills to the test</li>
+                </ul>
+            </div>
+
+            <div class="metric-card">
+                <h3>Word Count Total</h3>
+                <div class="value">345</div>
+                <div class="description">Every single word used to craft this epic tale of coding woes.</div>
+            </div>
+
+            <div class="metric-card">
+                <h3>Unique Word Count</h3>
+                <div class="value">178</div>
+                <div class="description">The breadth of the vocabulary, showcasing the lyrical lexicon.</div>
+            </div>
+
+            <div class="metric-card">
+                <h3>Average Words Per Bar</h3>
+                <div class="value">6.9</div>
+                <div class="description">Measures the lyrical density and pace of the delivery.</div>
+            </div>
+
+            <div class="metric-card">
+                <h3>Rhyme Density Factor</h3>
+                <div class="value">HIGH</div>
+                <div class="description">Consistent rhyming patterns throughout verses and choruses, keeping the listener engaged.</div>
+            </div>
+        </div>
+
+        <p style="margin-top: 40px;">These are the numbers behind the narrative, showing the raw structure that supports the story of the struggling coder. Keep your ears open and your eyes on the data!</p>
+
+        <footer>
+            <p>&copy; 2023 Lyric Lytics. All rights reserved. Data processed with pure code magic.</p>
+        </footer>
+    </div>
+</body>
+</html>

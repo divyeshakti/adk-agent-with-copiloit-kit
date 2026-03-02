@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sample Chart Page</title>
+  <style>
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #f4f7f6;
+}
+</style>
+</head>
+<body>
+  <h1>Sample Chart Page</h1>
+
+<div style="font-family: Arial, sans-serif; text-align: center; margin-top: 50px;">
+    <h1>Monthly Sales Data</h1>
+    <div style="width: 600px; height: 300px; margin: 0 auto; border: 1px solid #ccc; border-radius: 8px; padding: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+        <svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" style="display: block; width: 100%; height: 100%;">
+            <!-- Chart Title -->
+            <text x="300" y="30" font-family="Arial, sans-serif" font-size="20" text-anchor="middle" fill="#333">Sales Performance</text>
+
+            <!-- X-axis Line -->
+            <line x1="50" y1="250" x2="550" y2="250" stroke="#888" stroke-width="2"/>
+            <!-- Y-axis Line -->
+            <line x1="50" y1="250" x2="50" y2="50" stroke="#888" stroke-width="2"/>
+
+            <!-- Data points and labels (simple bar chart) -->
+            <!-- January -->
+            <rect x="70" y="150" width="40" height="100" fill="#4CAF50"/>
+            <text x="90" y="270" font-family="Arial, sans-serif" font-size="12" text-anchor="middle">Jan</text>
+            <text x="90" y="140" font-family="Arial, sans-serif" font-size="12" text-anchor="middle">100</text>
+
+            <!-- February -->
+            <rect x="130" y="180" width="40" height="70" fill="#2196F3"/>
+            <text x="150" y="270" font-family="Arial, sans-serif" font-size="12" text-anchor="middle">Feb</text>
+            <text x="150" y="170" font-family="Arial, sans-serif" font-size="12" text-anchor="middle">70</text>
+
+            <!-- March -->
+            <rect x="190" y="100" width="40" height="150" fill="#FFC107"/>
+            <text x="210" y="270" font-family="Arial, sans-serif" font-size="12" text-anchor="middle">Mar</text>
+            <text x="210" y="90" font-family="Arial, sans-serif" font-size="12" text-anchor="middle">150</text>
+
+            <!-- April -->
+            <rect x="250" y="160" width="40" height="90" fill="#F44336"/>
+            <text x="270" y="270" font-family="Arial, sans-serif" font-size="12" text-anchor="middle">Apr</text>
+            <text x="270" y="150" font-family="Arial, sans-serif" font-size="12" text-anchor="middle">90</text>
+
+            <!-- May -->
+            <rect x="310" y="120" width="40" height="130" fill="#9C27B0"/>
+            <text x="330" y="270" font-family="Arial, sans-serif" font-size="12" text-anchor="middle">May</text>
+            <text x="330" y="110" font-family="Arial, sans-serif" font-size="12" text-anchor="middle">130</text>
+
+             <!-- Y-axis labels (example) -->
+            <text x="40" y="250" font-family="Arial, sans-serif" font-size="12" text-anchor="end">0</text>
+            <text x="40" y="200" font-family="Arial, sans-serif" font-size="12" text-anchor="end">50</text>
+            <text x="40" y="150" font-family="Arial, sans-serif" font-size="12" text-anchor="end">100</text>
+            <text x="40" y="100" font-family="Arial, sans-serif" font-size="12" text-anchor="end">150</text>
+            <text x="40" y="50" font-family="Arial, sans-serif" font-size="12" text-anchor="end">200</text>
+        </svg>
+    </div>
+</div>
+
+</body>
+</html>

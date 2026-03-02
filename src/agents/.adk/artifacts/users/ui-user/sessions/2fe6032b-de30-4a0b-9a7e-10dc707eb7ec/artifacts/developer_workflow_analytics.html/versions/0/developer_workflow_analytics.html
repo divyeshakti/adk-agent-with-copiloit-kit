@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Workflow Analytics</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap');
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+        h2 {
+            color: #34495e;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+            margin-top: 40px;
+            font-weight: 400;
+        }
+        p {
+            margin-bottom: 15px;
+        }
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        .metric-card {
+            background-color: #eaf2f8;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease-in-out;
+            border-left: 5px solid #3498db;
+        }
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+        .metric-card h3 {
+            color: #2980b9;
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        .metric-card .value {
+            font-size: 2.2em;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .metric-card .description {
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+        .chart-placeholder {
+            background-color: #bdc3c7;
+            height: 120px;
+            border-radius: 4px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 0.9em;
+            font-style: italic;
+        }
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #ecf0f1;
+            color: #7f8c8d;
+            font-size: 0.85em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Developer Workflow Analytics Dashboard</h1>
+        <p>This dashboard provides illustrative insights into common developer workflow challenges, inspired by the "Coder's Blues" rap song. While the data presented here is fictional, it represents metrics often discussed in the context of developer productivity and well-being.</p>
+
+        <h2>Key Developer Metrics</h2>
+        <div class="metric-grid">
+            <div class="metric-card">
+                <h3>Daily Bug Count Trend</h3>
+                <div class="value">📈 Rising</div>
+                <div class="chart-placeholder">Mock Trend Chart (e.g., JIRA Tickets)</div>
+                <div class="description">Reflects the "syntax errors to a massive backend din" and "legacy mess" mentioned in the song.</div>
+            </div>
+
+            <div class="metric-card">
+                <h3>Average Debugging Time</h3>
+                <div class="value">4.2 Hours/Bug</div>
+                <div class="chart-placeholder">Mock Bar Chart (e.g., Time spent per issue)</div>
+                <div class="description">Quantifies the "five hours deep, I'm stuck on some legacy mess" experience.</div>
+            </div>
+
+            <div class="metric-card">
+                <h3>Caffeine Intake per Dev (Weekly)</h3>
+                <div class="value">18 Cups</div>
+                <div class="chart-placeholder">Mock Pie Chart (e.g., Coffee vs. Energy Drinks)</div>
+                <div class="description">Illustrates the "coffee's brewing strong, a black elixir's grace" and late-night pushes.</div>
+            </div>
+
+            <div class="metric-card">
+                <h3>Meeting Hours vs. Coding Hours</h3>
+                <div class="value">35% / 65%</div>
+                <div class="chart-placeholder">Mock Stacked Bar Chart</div>
+                <div class="description">Highlights the struggle between "an hour-long debate" and actual code creation.</div>
+            </div>
+
+            <div class="metric-card">
+                <h3>Production Incidents (Monthly)</h3>
+                <div class="value">7 Critical</div>
+                <div class="chart-placeholder">Mock Line Chart (e.g., Incident frequency)</div>
+                <div class="description">Represents the "deploying to production, heart pounding in my chest" and "dreaded red alert."</div>
+            </div>
+
+            <div class="metric-card">
+                <h3>Lines of Code Deployed (Average)</h3>
+                <div class="value">8500 LOC</div>
+                <div class="chart-placeholder">Mock Progress Bar</div>
+                <div class="description">A measure of output, often contrasted with the quality and bug count.</div>
+            </div>
+        </div>
+
+        <h2>Relating Data to the Lyrics</h2>
+        <p>The rap song "The Coder's Blues" paints a vivid picture of a developer's daily life. Each metric above can be seen as a data point reflecting aspects of that narrative:</p>
+        <ul>
+            <li>**Bug Count & Debugging Time:** Directly relates to verses describing "syntax errors," "legacy mess," and the search for solutions on "Stack Overflow."</li>
+            <li>**Caffeine Intake:** A clear indicator of the long hours and intense focus required to "fueling the fingers."</li>
+            <li>**Meeting Hours:** Shows the time taken away from direct coding, referencing the "meeting pops up, an hour-long debate."</li>
+            <li>**Production Incidents:** The quantifiable impact of "deploying to production" fears and late-night "patching up the bits."</li>
+            <li>**Lines of Code:** While not always a perfect metric, it represents the tangible output despite all the challenges.</li>
+        </ul>
+        <p>This analytics page serves as a conceptual bridge, imagining how the qualitative experiences of a coder could be represented by quantitative data in a dashboard, underscoring the themes of the rap song.</p>
+
+        <footer>
+            <p>&copy; 2023 Developer Insights. All rights reserved. Data presented is for illustrative purposes only.</p>
+        </footer>
+    </div>
+</body>
+</html>

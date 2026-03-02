@@ -1,5 +1,7 @@
 import type {
   ADKEvent,
+  ADKEventPart,
+  ADKEventActions,
   MessageBlock,
   RenderablePart,
   PartStatus,
@@ -12,6 +14,130 @@ import type {
 let partCounter = 0;
 function nextPartId(): string {
   return `part-${++partCounter}`;
+}
+
+// ---------------------------------------------------------------------------
+// ADK sends camelCase from both SSE and REST endpoints, but our internal types
+// use snake_case. Normalize at the boundary so the rest of the processor works
+// unchanged.
+// ---------------------------------------------------------------------------
+
+interface RawADKPart {
+  text?: string;
+  thought?: boolean;
+  thoughtSignature?: string;
+  // camelCase (from ADK wire format)
+  functionCall?: { name: string; args: Record<string, unknown>; id?: string };
+  functionResponse?: { name: string; response: unknown; id?: string };
+  inlineData?: { mimeType: string; data: string };
+  // snake_case (our internal / mock format)
+  function_call?: { name: string; args: Record<string, unknown>; id?: string };
+  function_response?: { name: string; response: unknown; id?: string };
+  inline_data?: { mime_type: string; data: string };
+}
+
+interface RawADKActions {
+  // camelCase
+  stateDelta?: Record<string, unknown>;
+  artifactDelta?: Record<string, unknown>;
+  transferToAgent?: string;
+  // snake_case
+  state_delta?: Record<string, unknown>;
+  artifact_delta?: Record<string, unknown>;
+  transfer_to_agent?: string;
+  escalate?: string | boolean;
+  // ADK extras we ignore
+  requestedAuthConfigs?: unknown;
+  requestedToolConfirmations?: unknown;
+}
+
+interface RawADKEvent {
+  id: string;
+  author: string;
+  content?: { role?: string; parts?: RawADKPart[] };
+  partial?: boolean;
+  actions?: RawADKActions;
+  // camelCase
+  invocationId?: string;
+  // snake_case
+  invocation_id?: string;
+  timestamp?: number;
+  // extra fields we pass through
+  [key: string]: unknown;
+}
+
+function isNonEmpty(obj: Record<string, unknown> | undefined): boolean {
+  return !!obj && Object.keys(obj).length > 0;
+}
+
+/**
+ * Normalize a raw ADK event (which may use camelCase or snake_case) into our
+ * internal ADKEvent format (snake_case). Handles both formats gracefully.
+ */
+export function normalizeADKEvent(raw: RawADKEvent): ADKEvent {
+  const parts: ADKEventPart[] | undefined =
+    raw.content?.parts?.map((p: RawADKPart) => {
+      const normalized: ADKEventPart = {};
+
+      if (p.text !== undefined) normalized.text = p.text;
+      if (p.thought !== undefined) normalized.thought = p.thought;
+
+      // function_call: prefer camelCase, fall back to snake_case
+      const fc = p.functionCall ?? p.function_call;
+      if (fc) normalized.function_call = fc;
+
+      // function_response
+      const fr = p.functionResponse ?? p.function_response;
+      if (fr) normalized.function_response = fr;
+
+      // inline_data
+      const id = p.inlineData ?? p.inline_data;
+      if (id) {
+        normalized.inline_data = {
+          mime_type: (id as { mimeType?: string; mime_type?: string }).mimeType ??
+                     (id as { mime_type?: string }).mime_type ?? 'application/octet-stream',
+          data: id.data,
+        };
+      }
+
+      return normalized;
+    });
+
+  // Normalize actions
+  let actions: ADKEventActions | undefined;
+  if (raw.actions) {
+    const a = raw.actions;
+    const stateDelta = isNonEmpty(a.stateDelta) ? a.stateDelta
+                     : isNonEmpty(a.state_delta) ? a.state_delta
+                     : undefined;
+    const rawArtifactDelta = isNonEmpty(a.artifactDelta) ? a.artifactDelta
+                           : isNonEmpty(a.artifact_delta) ? a.artifact_delta
+                           : undefined;
+    // ADK returns artifactDelta in two formats:
+    // 1. Streaming: { "filename": versionNumber } — a name→version map
+    // 2. Synthetic (restore/mock): { name, mimeType, data } — full content
+    // Pass both through; the event processor handles each format.
+    const artifactDelta = rawArtifactDelta;
+    const transferToAgent = a.transferToAgent ?? a.transfer_to_agent;
+
+    if (stateDelta || artifactDelta || transferToAgent || a.escalate) {
+      actions = {};
+      if (stateDelta) actions.state_delta = stateDelta;
+      if (artifactDelta) actions.artifact_delta = artifactDelta;
+      if (transferToAgent) actions.transfer_to_agent = transferToAgent;
+      if (a.escalate) actions.escalate = a.escalate;
+    }
+  }
+
+  return {
+    id: raw.id,
+    author: raw.author,
+    content: parts ? { role: raw.content?.role, parts } : raw.content as ADKEvent['content'],
+    partial: raw.partial,
+    actions,
+    invocation_id: raw.invocationId ?? raw.invocation_id,
+    timestamp: raw.timestamp,
+  };
 }
 
 function processEventParts(event: ADKEvent): RenderablePart[] {
@@ -113,12 +239,39 @@ function processEventParts(event: ADKEvent): RenderablePart[] {
     }
 
     if (event.actions.artifact_delta) {
-      parts.push({
-        id: nextPartId(),
-        type: 'artifact_update',
-        data: event.actions.artifact_delta,
-        status: 'complete',
-      });
+      const delta = event.actions.artifact_delta;
+      // Full artifact (synthetic restore events or mock): { name, mimeType, data }
+      if ('name' in delta && typeof delta.name === 'string') {
+        parts.push({
+          id: nextPartId(),
+          type: 'artifact',
+          data: {
+            name: delta.name as string,
+            mimeType: delta.mimeType as string | undefined,
+            data: delta.data,
+            version: delta.version as number | undefined,
+          },
+          status: 'complete',
+        });
+      } else {
+        // Streaming format: { "filename": versionNumber, ... }
+        // Create a pending artifact part for each entry so the UI knows
+        // an artifact was produced. The actual content will be fetched
+        // after the stream completes.
+        for (const [name, version] of Object.entries(delta)) {
+          parts.push({
+            id: nextPartId(),
+            type: 'artifact',
+            data: {
+              name,
+              version: typeof version === 'number' ? version : undefined,
+              data: null, // content not yet available
+              pending: true,
+            },
+            status: 'streaming',
+          });
+        }
+      }
     }
   }
 
@@ -133,8 +286,10 @@ function processEventParts(event: ADKEvent): RenderablePart[] {
  */
 export function processEvent(
   blocks: MessageBlock[],
-  event: ADKEvent,
+  rawEvent: ADKEvent,
 ): MessageBlock[] {
+  // Normalize camelCase ADK wire format to our internal snake_case
+  const event = normalizeADKEvent(rawEvent as unknown as RawADKEvent);
   const parts = processEventParts(event);
   if (parts.length === 0) return blocks;
 

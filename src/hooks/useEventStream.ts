@@ -1,8 +1,9 @@
-import { useEffect, useCallback, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { create } from 'zustand';
 import { processEvent } from '@/core/event-processor.ts';
-import { connectEventStream } from '@/core/stream.ts';
-import type { ADKEvent, MessageBlock, EventStreamConfig, EventStreamStatus } from '@/core/types.ts';
+import { streamFromADK } from '@/core/stream.ts';
+import { getRunSSEUrl, buildRunSSEBody } from '@/core/adk-client.ts';
+import type { ADKEvent, MessageBlock, EventStreamStatus } from '@/core/types.ts';
 
 interface EventStreamState {
   blocks: MessageBlock[];
@@ -27,34 +28,83 @@ export const useEventStreamStore = create<EventStreamState>((set) => ({
 }));
 
 /**
- * Connects to an ADK event stream and populates the store.
- * Pass `config` to connect; pass `null` to stay disconnected.
+ * Connection config for an ADK agent.
  */
-export function useEventStream(config: EventStreamConfig | null) {
+export interface ADKConnectionConfig {
+  appName: string;
+  userId: string;
+  sessionId: string;
+  baseUrl?: string; // defaults to /api
+}
+
+/**
+ * Hook for interacting with an ADK agent via the /run_sse endpoint.
+ *
+ * Provides `sendMessage(text)` which POSTs to the ADK API server
+ * and streams events into the Zustand store.
+ */
+export function useADKStream(config: ADKConnectionConfig | null) {
   const pushEvent = useEventStreamStore((s) => s.pushEvent);
   const setStatus = useEventStreamStore((s) => s.setStatus);
-  const cleanupRef = useRef<(() => void) | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
-  const disconnect = useCallback(() => {
-    cleanupRef.current?.();
-    cleanupRef.current = null;
+  const sendMessage = useCallback(
+    (text: string) => {
+      if (!config) return;
+
+      // Cancel any in-flight stream
+      abortRef.current?.abort();
+
+      const { appName, userId, sessionId, baseUrl } = config;
+
+      // Push the user message into the store immediately for instant display
+      const userEvent: ADKEvent = {
+        id: `user-${Date.now()}`,
+        author: 'user',
+        content: { role: 'user', parts: [{ text }] },
+        invocation_id: `inv-${Date.now()}`,
+        timestamp: Date.now(),
+      };
+      pushEvent(userEvent);
+
+      // Stream agent response via POST /run_sse
+      const url = getRunSSEUrl(baseUrl);
+      const body = buildRunSSEBody(appName, userId, sessionId, text);
+
+      abortRef.current = streamFromADK(url, body, pushEvent, setStatus);
+    },
+    [config, pushEvent, setStatus],
+  );
+
+  const cancel = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
   }, []);
-
-  useEffect(() => {
-    if (!config) {
-      disconnect();
-      return;
-    }
-
-    cleanupRef.current = connectEventStream(config, pushEvent, setStatus);
-    return disconnect;
-  }, [config, pushEvent, setStatus, disconnect]);
 
   return {
     blocks: useEventStreamStore((s) => s.blocks),
     status: useEventStreamStore((s) => s.status),
     rawEvents: useEventStreamStore((s) => s.rawEvents),
-    disconnect,
+    sendMessage,
+    cancel,
+    reset: useEventStreamStore((s) => s.reset),
+    pushEvent,
+  };
+}
+
+/**
+ * Legacy hook — kept for backward compatibility.
+ * For ADK integration, prefer useADKStream.
+ */
+export function useEventStream(_config: { url: string } | null) {
+  const pushEvent = useEventStreamStore((s) => s.pushEvent);
+  const setStatus = useEventStreamStore((s) => s.setStatus);
+
+  return {
+    blocks: useEventStreamStore((s) => s.blocks),
+    status: useEventStreamStore((s) => s.status),
+    rawEvents: useEventStreamStore((s) => s.rawEvents),
+    disconnect: () => setStatus('disconnected'),
     reset: useEventStreamStore((s) => s.reset),
     pushEvent,
   };
